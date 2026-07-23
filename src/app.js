@@ -1,6 +1,7 @@
 import { generateQuestion } from './generator/generator.js';
 import { analyzeHand } from './teacher/analyze.js';
 import { saveAnswer, getStorageSummary, exportData, importData, clearAll } from './db.js';
+import { countsToTileCodes, renderTiles, renderBlockDiagram } from './ui/tile-view.js';
 
 const $ = (selector) => document.querySelector(selector);
 const typeIds = ['normal', 'chiitoitsu', 'kokushi'];
@@ -34,19 +35,41 @@ function startTimer() {
 function newQuestion() {
   current = generateQuestion(getSettings(), getGenerationControls());
   recentHands.push(current.hand); if (recentHands.length > 30) recentHands.shift();
-  answered = false; $('#hand').textContent = current.hand; $('#answer').value = '';
+  answered = false;
+  $('#hand').setAttribute('aria-label', current.hand);
+  renderTiles($('#hand'), countsToTileCodes(current.counts));
+  $('#answer').value = '';
   $('#feedback').textContent = ''; $('#feedback').className = 'feedback'; $('#hint').hidden = true;
   $('#answer').focus(); startTimer();
 }
 
-function blockList(title, values, className) {
-  return `<section class="block ${className}"><h3>${title}</h3><p>${values.length ? values.join(' / ') : 'なし'}</p></section>`;
-}
-
 function showTeacher() {
   const x = analyzeHand(current.counts, current.result);
-  $('#hint').innerHTML = `<h2>先生の考え方</h2><p>${x.summary}</p><div class="blocks">${blockList('完成ブロック', x.completeBlocks, 'complete')}${blockList('ターツ', x.incompleteBlocks, 'incomplete')}${blockList('雀頭候補', x.headCandidates, 'head')}${blockList('不足ブロック', [`${x.missingBlocks}個`], 'missing')}</div>`;
-  $('#hint').hidden = false;
+  const hint = $('#hint');
+  hint.replaceChildren();
+  const title = document.createElement('h2');
+  title.textContent = 'ブロックの分け方';
+  hint.appendChild(title);
+  if ($('#teacher').checked) {
+    const summary = document.createElement('p');
+    summary.textContent = x.summary;
+    hint.appendChild(summary);
+  }
+  renderBlockDiagram(hint, x);
+  if ($('#teacher').checked && x.isolatedTiles.length) {
+    const isolatedTitle = document.createElement('h3');
+    isolatedTitle.className = 'isolated-title';
+    isolatedTitle.textContent = '孤立牌';
+    const isolated = document.createElement('div');
+    isolated.className = 'isolated-tiles';
+    renderTiles(isolated, x.isolatedTiles, 'mini');
+    hint.append(isolatedTitle, isolated);
+  }
+  const note = document.createElement('p');
+  note.className = 'diagram-note';
+  note.textContent = '緑＝完成　青＝ターツ　紫＝雀頭　橙＝不足';
+  hint.appendChild(note);
+  hint.hidden = false;
 }
 
 async function submitAnswer() {
@@ -59,7 +82,7 @@ async function submitAnswer() {
   streak = correct ? streak + 1 : 0; $('#streak').textContent = String(streak);
   $('#feedback').textContent = correct ? '正解！' : `不正解。正解は ${current.result.value} シャンテン`;
   $('#feedback').classList.add(correct ? 'correct' : 'wrong');
-  if ($('#teacher').checked) showTeacher();
+  showTeacher();
   await saveAnswer({ hand: current.hand, answer, correctAnswer: current.result.value, correct, type: current.result.type, elapsedMs, createdAt: Date.now() });
 }
 
