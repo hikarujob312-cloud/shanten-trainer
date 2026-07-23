@@ -32,3 +32,38 @@ test('recent hands can be excluded to avoid immediate duplicates', () => {
   const second = generateQuestion({ normal: true }, { excludedHands: new Set([first.hand]) });
   assert.notEqual(second.hand, first.hand);
 });
+
+test('question generator produces the requested shanten number', () => {
+  for (const targetShanten of [0, 1, 2, 3, 4, 5]) {
+    const question = generateQuestion(
+      { normal: true, chiitoitsu: true, kokushi: true },
+      { targetShanten },
+    );
+    assert.equal(question.result.value, targetShanten);
+  }
+});
+
+test('difficulty selects a documented shanten range when target is automatic', () => {
+  const ranges = {
+    beginner: [0, 1],
+    intermediate: [2, 3],
+    advanced: [3, 4, 5],
+  };
+  for (const [difficulty, allowed] of Object.entries(ranges)) {
+    for (let i = 0; i < 12; i++) {
+      const question = generateQuestion(
+        { normal: true, chiitoitsu: true, kokushi: true },
+        { difficulty },
+      );
+      assert.ok(allowed.includes(question.result.value));
+    }
+  }
+});
+
+test('requested shanten generation still respects a single enabled type', () => {
+  for (const type of ['normal', 'chiitoitsu', 'kokushi']) {
+    const options = { normal: false, chiitoitsu: false, kokushi: false, [type]: true };
+    const question = generateQuestion(options, { targetShanten: 1 });
+    assert.deepEqual(question.result, { type, value: 1 });
+  }
+});

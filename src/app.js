@@ -15,6 +15,14 @@ function getSettings() {
   return Object.fromEntries(typeIds.map((id) => [id, $(`#${id}`).checked]));
 }
 
+function getGenerationControls() {
+  return {
+    excludedHands: new Set(recentHands),
+    difficulty: $('#difficulty').value,
+    targetShanten: $('#target-shanten').value,
+  };
+}
+
 function saveSetting(id, value) { localStorage.setItem(`setting.${id}`, String(value)); }
 
 function startTimer() {
@@ -24,7 +32,7 @@ function startTimer() {
 }
 
 function newQuestion() {
-  current = generateQuestion(getSettings(), { excludedHands: new Set(recentHands) });
+  current = generateQuestion(getSettings(), getGenerationControls());
   recentHands.push(current.hand); if (recentHands.length > 30) recentHands.shift();
   answered = false; $('#hand').textContent = current.hand; $('#answer').value = '';
   $('#feedback').textContent = ''; $('#feedback').className = 'feedback'; $('#hint').hidden = true;
@@ -67,6 +75,11 @@ for (const id of typeIds) {
 }
 $('#teacher').checked = localStorage.getItem('setting.teacher') === 'true';
 $('#teacher').addEventListener('change', (event) => saveSetting('teacher', event.target.checked));
+for (const [id, fallback] of [['difficulty', 'intermediate'], ['target-shanten', 'any']]) {
+  const element = $(`#${id}`);
+  element.value = localStorage.getItem(`setting.${id}`) ?? fallback;
+  element.addEventListener('change', () => { saveSetting(id, element.value); newQuestion(); });
+}
 
 function showError(error) { console.error(error); alert(`処理に失敗しました: ${error.message}`); }
 $('#storage').onclick = async () => { const x = await getStorageSummary(); const used = x.estimate?.usage ? `${(x.estimate.usage / 1048576).toFixed(2)} MB` : '取得不可'; alert(`回答履歴: ${x.answers}件\n苦手問題: ${x.mistakes}件\n推定使用量: ${used}`); };

@@ -26,6 +26,10 @@
       <label><input id="chiitoitsu" type="checkbox">七対子</label>
       <label><input id="kokushi" type="checkbox">国士無双</label>
     </fieldset>
+    <div class="select-settings">
+      <label>難易度<select id="difficulty"><option value="beginner">初級（0〜1）</option><option value="intermediate">中級（2〜3）</option><option value="advanced">上級（3〜5）</option></select></label>
+      <label>指定シャンテン数<select id="target-shanten"><option value="any">自動（難易度に従う）</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></label>
+    </div>
     <label><input id="teacher" type="checkbox">先生モード</label>
     <div class="data-actions"><button id="storage">保存状況</button><button id="export">JSON書き出し</button><label class="file">JSON読み込み<input id="import" type="file" accept="application/json"></label><button id="clear" class="danger">履歴を全削除</button></div>
   </details>
