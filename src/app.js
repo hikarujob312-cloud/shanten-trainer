@@ -21,7 +21,6 @@ function getGenerationControls() {
   return {
     excludedHands: new Set(recentHands),
     difficulty: $('#difficulty').value,
-    targetShanten: $('#target-shanten').value,
   };
 }
 
@@ -119,11 +118,10 @@ for (const id of typeIds) {
 }
 $('#teacher').checked = localStorage.getItem('setting.teacher') === 'true';
 $('#teacher').addEventListener('change', (event) => saveSetting('teacher', event.target.checked));
-for (const [id, fallback] of [['difficulty', 'intermediate'], ['target-shanten', 'any']]) {
-  const element = $(`#${id}`);
-  element.value = localStorage.getItem(`setting.${id}`) ?? fallback;
-  element.addEventListener('change', () => { saveSetting(id, element.value); newQuestion(); });
-}
+const difficulty = $('#difficulty');
+difficulty.value = localStorage.getItem('setting.difficulty') ?? 'intermediate';
+difficulty.addEventListener('change', () => { saveSetting('difficulty', difficulty.value); newQuestion(); });
+localStorage.removeItem('setting.target-shanten');
 
 function showError(error) { console.error(error); alert(`処理に失敗しました: ${error.message}`); }
 $('#storage').onclick = async () => { const x = await getStorageSummary(); const used = x.estimate?.usage ? `${(x.estimate.usage / 1048576).toFixed(2)} MB` : '取得不可'; alert(`回答履歴: ${x.answers}件\n苦手問題: ${x.mistakes}件\n推定使用量: ${used}`); };

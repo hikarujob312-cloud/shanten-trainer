@@ -48,6 +48,7 @@ test('difficulty selects a documented shanten range when target is automatic', (
     beginner: [0, 1],
     intermediate: [2, 3],
     advanced: [3, 4, 5],
+    random: [0, 1, 2, 3, 4, 5],
   };
   for (const [difficulty, allowed] of Object.entries(ranges)) {
     for (let i = 0; i < 12; i++) {

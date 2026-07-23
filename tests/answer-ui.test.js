@@ -15,3 +15,12 @@ test('answer UI does not require a numeric text field', () => {
   assert.doesNotMatch(html, /id="answer"/);
   assert.match(html, /id="submit"/);
 });
+
+test('settings use difficulty only and provide a random option', () => {
+  assert.doesNotMatch(html, /id="target-shanten"/);
+  assert.match(html, /<option value="random">ランダム（0〜5）<\/option>/);
+});
+
+test('next question button appears before the explanation', () => {
+  assert.ok(html.indexOf('id="new"') < html.indexOf('id="hint"'));
+});
