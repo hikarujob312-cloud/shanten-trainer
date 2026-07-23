@@ -1,0 +1,16 @@
+{
+  "name": "Shanten Trainer",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-22-bookworm",
+  "postCreateCommand": "npm test",
+  "postStartCommand": "python3 -m http.server 8000 >/tmp/shanten-trainer-http.log 2>&1 &",
+  "forwardPorts": [
+    8000
+  ],
+  "portsAttributes": {
+    "8000": {
+      "label": "シャンテン練習プレビュー",
+      "onAutoForward": "notify",
+      "visibility": "private"
+    }
+  }
+}

@@ -38,6 +38,19 @@ python3 -m http.server 8000
 
 リポジトリ直下へ配置し、Settings → Pages → Deploy from a branch を選択します。すべて相対パスなのでプロジェクトページでも動作します。
 
+## スマホから開発する
+
+GitHub Codespacesを使うと、Safariなどのブラウザからソース編集、テスト、実機プレビュー、Git操作を行えます。
+
+1. [Codespaces作成画面](https://codespaces.new/hikarujob312-cloud/shanten-trainer)を開く。
+2. `Create codespace`を押す。
+3. 起動後にポート一覧から「シャンテン練習プレビュー」（8000番）を開く。
+4. 変更後、ソース管理画面でコミットして`Sync Changes`を押す。
+
+環境作成時に`npm test`が自動実行され、プレビュー用サーバーも自動起動します。`main`へ反映するとGitHub Pagesが更新されます。変更を小さく確認したい場合は作業ブランチを作り、テスト成功後にPull Requestを`main`へマージします。
+
+軽い修正だけなら、無料の[github.devエディター](https://github.dev/hikarujob312-cloud/shanten-trainer)も利用できます。ただし、github.devにはターミナルがないため、テストとプレビューにはCodespacesを使用します。
+
 ## フェーズ実装記録（2026-07-23）
 
 ### Phase 1: シャンテン計算エンジン
