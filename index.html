@@ -15,7 +15,17 @@
   <section class="card game">
     <div class="label">この手牌は何シャンテン？</div>
     <div id="hand" class="hand" aria-live="polite"></div>
-    <div class="answer"><input id="answer" inputmode="numeric" pattern="-?[0-9]*" aria-label="シャンテン数" autocomplete="off"><button id="submit">回答</button></div>
+    <div class="answer">
+      <div id="answer-options" class="answer-options" role="radiogroup" aria-label="シャンテン数を選択">
+        <label class="answer-option"><input type="radio" name="answer-choice" data-answer="0"><span>0</span></label>
+        <label class="answer-option"><input type="radio" name="answer-choice" data-answer="1"><span>1</span></label>
+        <label class="answer-option"><input type="radio" name="answer-choice" data-answer="2"><span>2</span></label>
+        <label class="answer-option"><input type="radio" name="answer-choice" data-answer="3"><span>3</span></label>
+        <label class="answer-option"><input type="radio" name="answer-choice" data-answer="4"><span>4</span></label>
+        <label class="answer-option"><input type="radio" name="answer-choice" data-answer="5"><span>5</span></label>
+      </div>
+      <button id="submit" type="button" disabled>回答</button>
+    </div>
     <p id="feedback" class="feedback" aria-live="assertive"></p>
     <div id="hint" class="teacher" hidden></div>
     <button id="new" class="sub">次の問題</button>

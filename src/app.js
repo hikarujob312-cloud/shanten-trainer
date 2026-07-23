@@ -11,6 +11,7 @@ let startedAt = 0;
 let timerId = 0;
 let streak = 0;
 let answered = false;
+const answerChoices = [...document.querySelectorAll('input[name="answer-choice"]')];
 
 function getSettings() {
   return Object.fromEntries(typeIds.map((id) => [id, $(`#${id}`).checked]));
@@ -38,9 +39,14 @@ function newQuestion() {
   answered = false;
   $('#hand').setAttribute('aria-label', current.hand);
   renderTiles($('#hand'), countsToTileCodes(current.counts));
-  $('#answer').value = '';
+  for (const choice of answerChoices) {
+    choice.checked = false;
+    choice.disabled = false;
+    choice.closest('.answer-option').classList.remove('correct-choice', 'wrong-choice');
+  }
+  $('#submit').disabled = true;
   $('#feedback').textContent = ''; $('#feedback').className = 'feedback'; $('#hint').hidden = true;
-  $('#answer').focus(); startTimer();
+  startTimer();
 }
 
 function showTeacher() {
@@ -74,11 +80,19 @@ function showTeacher() {
 
 async function submitAnswer() {
   if (!current || answered) return;
-  const answer = Number($('#answer').value);
-  if (!Number.isInteger(answer)) { $('#feedback').textContent = '整数で答えてください'; return; }
+  const selected = answerChoices.find((choice) => choice.checked);
+  if (!selected) { $('#feedback').textContent = '数字を選んでください'; return; }
+  const answer = Number(selected.dataset.answer);
   answered = true; clearInterval(timerId);
   const elapsedMs = Math.round(performance.now() - startedAt);
   const correct = answer === current.result.value;
+  for (const choice of answerChoices) {
+    choice.disabled = true;
+    const option = choice.closest('.answer-option');
+    if (Number(choice.dataset.answer) === current.result.value) option.classList.add('correct-choice');
+    if (choice === selected && !correct) option.classList.add('wrong-choice');
+  }
+  $('#submit').disabled = true;
   streak = correct ? streak + 1 : 0; $('#streak').textContent = String(streak);
   $('#feedback').textContent = correct ? '正解！' : `不正解。正解は ${current.result.value} シャンテン`;
   $('#feedback').classList.add(correct ? 'correct' : 'wrong');
@@ -87,7 +101,14 @@ async function submitAnswer() {
 }
 
 $('#submit').addEventListener('click', () => submitAnswer().catch(showError));
-$('#answer').addEventListener('keydown', (event) => { if (event.key === 'Enter') submitAnswer().catch(showError); });
+for (const choice of answerChoices) {
+  choice.addEventListener('change', () => {
+    if (!answered) {
+      $('#submit').disabled = false;
+      $('#feedback').textContent = '';
+    }
+  });
+}
 $('#new').addEventListener('click', newQuestion);
 for (const id of typeIds) {
   $(`#${id}`).checked = localStorage.getItem(`setting.${id}`) === 'true' || (id === 'normal' && localStorage.getItem(`setting.${id}`) === null);
