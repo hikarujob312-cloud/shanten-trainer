@@ -1,0 +1,77 @@
+import { generateQuestion } from './generator/generator.js';
+import { analyzeHand } from './teacher/analyze.js';
+import { saveAnswer, getStorageSummary, exportData, importData, clearAll } from './db.js';
+
+const $ = (selector) => document.querySelector(selector);
+const typeIds = ['normal', 'chiitoitsu', 'kokushi'];
+const recentHands = [];
+let current = null;
+let startedAt = 0;
+let timerId = 0;
+let streak = 0;
+let answered = false;
+
+function getSettings() {
+  return Object.fromEntries(typeIds.map((id) => [id, $(`#${id}`).checked]));
+}
+
+function saveSetting(id, value) { localStorage.setItem(`setting.${id}`, String(value)); }
+
+function startTimer() {
+  clearInterval(timerId); startedAt = performance.now();
+  const tick = () => { $('#timer').textContent = ((performance.now() - startedAt) / 1000).toFixed(1); };
+  tick(); timerId = setInterval(tick, 100);
+}
+
+function newQuestion() {
+  current = generateQuestion(getSettings(), { excludedHands: new Set(recentHands) });
+  recentHands.push(current.hand); if (recentHands.length > 30) recentHands.shift();
+  answered = false; $('#hand').textContent = current.hand; $('#answer').value = '';
+  $('#feedback').textContent = ''; $('#feedback').className = 'feedback'; $('#hint').hidden = true;
+  $('#answer').focus(); startTimer();
+}
+
+function blockList(title, values, className) {
+  return `<section class="block ${className}"><h3>${title}</h3><p>${values.length ? values.join(' / ') : 'なし'}</p></section>`;
+}
+
+function showTeacher() {
+  const x = analyzeHand(current.counts, current.result);
+  $('#hint').innerHTML = `<h2>先生の考え方</h2><p>${x.summary}</p><div class="blocks">${blockList('完成ブロック', x.completeBlocks, 'complete')}${blockList('ターツ', x.incompleteBlocks, 'incomplete')}${blockList('雀頭候補', x.headCandidates, 'head')}${blockList('不足ブロック', [`${x.missingBlocks}個`], 'missing')}</div>`;
+  $('#hint').hidden = false;
+}
+
+async function submitAnswer() {
+  if (!current || answered) return;
+  const answer = Number($('#answer').value);
+  if (!Number.isInteger(answer)) { $('#feedback').textContent = '整数で答えてください'; return; }
+  answered = true; clearInterval(timerId);
+  const elapsedMs = Math.round(performance.now() - startedAt);
+  const correct = answer === current.result.value;
+  streak = correct ? streak + 1 : 0; $('#streak').textContent = String(streak);
+  $('#feedback').textContent = correct ? '正解！' : `不正解。正解は ${current.result.value} シャンテン`;
+  $('#feedback').classList.add(correct ? 'correct' : 'wrong');
+  if ($('#teacher').checked) showTeacher();
+  await saveAnswer({ hand: current.hand, answer, correctAnswer: current.result.value, correct, type: current.result.type, elapsedMs, createdAt: Date.now() });
+}
+
+$('#submit').addEventListener('click', () => submitAnswer().catch(showError));
+$('#answer').addEventListener('keydown', (event) => { if (event.key === 'Enter') submitAnswer().catch(showError); });
+$('#new').addEventListener('click', newQuestion);
+for (const id of typeIds) {
+  $(`#${id}`).checked = localStorage.getItem(`setting.${id}`) === 'true' || (id === 'normal' && localStorage.getItem(`setting.${id}`) === null);
+  $(`#${id}`).addEventListener('change', (event) => {
+    if (!typeIds.some((type) => $(`#${type}`).checked)) { event.target.checked = true; alert('出題する形を1つ以上選んでください。'); return; }
+    saveSetting(id, event.target.checked); newQuestion();
+  });
+}
+$('#teacher').checked = localStorage.getItem('setting.teacher') === 'true';
+$('#teacher').addEventListener('change', (event) => saveSetting('teacher', event.target.checked));
+
+function showError(error) { console.error(error); alert(`処理に失敗しました: ${error.message}`); }
+$('#storage').onclick = async () => { const x = await getStorageSummary(); const used = x.estimate?.usage ? `${(x.estimate.usage / 1048576).toFixed(2)} MB` : '取得不可'; alert(`回答履歴: ${x.answers}件\n苦手問題: ${x.mistakes}件\n推定使用量: ${used}`); };
+$('#export').onclick = async () => { const url = URL.createObjectURL(new Blob([JSON.stringify(await exportData(), null, 2)], { type: 'application/json' })); const a = Object.assign(document.createElement('a'), { href: url, download: 'shanten-history.json' }); a.click(); URL.revokeObjectURL(url); };
+$('#import').onchange = async (event) => { const file = event.target.files[0]; if (!file) return; try { await importData(JSON.parse(await file.text())); alert('読み込みました'); location.reload(); } catch (error) { showError(error); } };
+$('#clear').onclick = async () => { if (confirm('回答履歴と苦手分析をすべて削除しますか？（設定は残ります）')) { await clearAll(); alert('履歴を削除しました'); } };
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
+newQuestion();
