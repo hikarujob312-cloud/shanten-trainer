@@ -16,11 +16,12 @@ iPhone Safari・ホーム画面追加・オフライン利用に対応する、G
 
 - 通常形・七対子・国士無双の計算モジュール
 - 合法な13枚手牌のランダム生成、理牌、直近30問の重複抑制
-- 初級・中級・上級・ランダム（0〜5）の難易度別出題
+- 初級・中級・上級・ランダム（0〜2／0〜5）の難易度別出題
 - 通常形・七対子・国士無双の個別出題設定
 - 数値回答、正誤判定、タイマー、連続正解数
 - 先生モードの完成ブロック・ターツ・雀頭候補・不足ブロック表示
 - 回答後のSVG牌によるブロック分解図（完成面子・ターツ・雀頭・不足枠）
+- 萬子は漢数字で表示し、UD デジタル 教科書体 NP-Rを優先使用
 - IndexedDB回答履歴・苦手分析、回答履歴の1万件整理
 - localStorage設定、JSON入出力、履歴削除、保存状況表示
 - PWA / GitHub Pages対応、オフラインキャッシュ、ダークモード
@@ -42,14 +43,14 @@ python3 -m http.server 8000
 
 GitHub Codespacesを使うと、Safariなどのブラウザからソース編集、テスト、実機プレビュー、Git操作を行えます。
 
-1. [Codespaces作成画面](https://codespaces.new/hikarujob312-cloud/shanten-trainer)を開く。
+1. [Codespaces作成画面](https://codespaces.new/mahjong-study-lab/shanten-trainer)を開く。
 2. `Create codespace`を押す。
 3. 起動後にポート一覧から「シャンテン練習プレビュー」（8000番）を開く。
 4. 変更後、ソース管理画面でコミットして`Sync Changes`を押す。
 
 環境作成時に`npm test`が自動実行され、プレビュー用サーバーも自動起動します。`main`へ反映するとGitHub Pagesが更新されます。変更を小さく確認したい場合は作業ブランチを作り、テスト成功後にPull Requestを`main`へマージします。
 
-軽い修正だけなら、無料の[github.devエディター](https://github.dev/hikarujob312-cloud/shanten-trainer)も利用できます。ただし、github.devにはターミナルがないため、テストとプレビューにはCodespacesを使用します。
+軽い修正だけなら、無料の[github.devエディター](https://github.dev/mahjong-study-lab/shanten-trainer)も利用できます。ただし、github.devにはターミナルがないため、テストとプレビューにはCodespacesを使用します。
 
 ## フェーズ実装記録（2026-07-23）
 

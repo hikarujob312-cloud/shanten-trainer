@@ -7,6 +7,7 @@ const DIFFICULTY_RANGES = {
   beginner: [0, 1],
   intermediate: [2, 3],
   advanced: [3, 4, 5],
+  random02: [0, 1, 2],
   random: [0, 1, 2, 3, 4, 5],
 };
 const KOKUSHI_TILES = [0, 8, 9, 17, 18, 26, 27, 28, 29, 30, 31, 32, 33];

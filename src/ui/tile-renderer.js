@@ -11,6 +11,7 @@
   ];
   const CODE_SET = new Set(ALL_TILE_CODES);
   const MAN_NUMERALS = Object.freeze(["", "一", "二", "三", "四", "五", "六", "七", "八", "九"]);
+  const MAN_FONT_FAMILY = '"UD デジタル 教科書体 NP-R", "UD Digi Kyokasho NP-R", "Yu Mincho", "BIZ UDPMincho", "MS Mincho", serif';
   const HONORS = {
     "1z": { text: "東", color: "#1f2d3d" },
     "2z": { text: "南", color: "#1f2d3d" },
@@ -107,18 +108,18 @@
       y: 35,
       "text-anchor": "middle",
       "font-size": 25,
-      "font-weight": 800,
+      "font-weight": 400,
       fill: numberColor,
-      "font-family": "Yu Mincho, BIZ UDPMincho, MS Mincho, serif"
+      "font-family": MAN_FONT_FAMILY
     }));
     svg.appendChild(textEl("萬", {
       x: 32,
       y: 66,
       "text-anchor": "middle",
       "font-size": 25,
-      "font-weight": 800,
+      "font-weight": 400,
       fill: manColor,
-      "font-family": "Yu Mincho, BIZ UDPMincho, MS Mincho, serif"
+      "font-family": MAN_FONT_FAMILY
     }));
     if (tile.red) addRedMark(svg);
   }
@@ -269,4 +270,3 @@
 
   window.MahjongTileRenderer = { renderTile, ALL_TILE_CODES: Object.freeze(ALL_TILE_CODES.slice()) };
 })();
-
