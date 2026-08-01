@@ -9,6 +9,13 @@ export function countsToTileCodes(counts) {
   });
 }
 
+export function tileIndicesToCodes(indices) {
+  return indices.map((index) => {
+    const suitIndex = index < 9 ? 0 : index < 18 ? 1 : index < 27 ? 2 : 3;
+    return `${index - SUIT_STARTS[suitIndex] + 1}${SUITS[suitIndex]}`;
+  });
+}
+
 export function groupToTileCodes(group) {
   return group ? group.trim().split(/\s+/).filter(Boolean) : [];
 }

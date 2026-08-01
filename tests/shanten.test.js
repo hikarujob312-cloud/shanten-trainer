@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { parseTiles, formatTiles, normalShanten, chiitoitsuShanten, kokushiShanten, calculateShanten } from '../src/shanten.js';
+import { parseTiles, formatTiles, normalShanten, chiitoitsuShanten, kokushiShanten, calculateShanten, findWinningTiles } from '../src/shanten.js';
 
 const c = parseTiles;
 
@@ -34,6 +34,19 @@ test('seven pairs duplicate kinds rule', () => {
 test('thirteen orphans complete and tenpai', () => {
   assert.equal(kokushiShanten(c('19m19p19s12345677z')), -1);
   assert.equal(kokushiShanten(c('19m19p19s1234567z')), 0);
+});
+
+test('winning tiles are found for normal, seven-pairs, and thirteen-orphans tenpai', () => {
+  assert.deepEqual(findWinningTiles(c('123m123p123s1112z'), { normal: true }), [28]);
+  assert.deepEqual(findWinningTiles(c('1122m3344p5566s7z'), { chiitoitsu: true }), [33]);
+  assert.deepEqual(
+    findWinningTiles(c('19m19p19s1234567z'), { kokushi: true }),
+    [0, 8, 9, 17, 18, 26, 27, 28, 29, 30, 31, 32, 33],
+  );
+});
+
+test('winning tiles are empty when the hand is not tenpai', () => {
+  assert.deepEqual(findWinningTiles(c('123m456p789s1123z'), { normal: true }), []);
 });
 
 test('calculate chooses enabled minimum', () => {

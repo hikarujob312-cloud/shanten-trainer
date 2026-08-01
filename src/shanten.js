@@ -141,6 +141,20 @@ export function calculateShanten(input, options = {}) {
   return values.reduce((a, b) => b.value < a.value ? b : a);
 }
 
+export function findWinningTiles(input, options = {}) {
+  validateCounts(input, options.openMelds ?? 0);
+  if (calculateShanten(input, options).value !== 0) return [];
+  const counts = [...input];
+  const winningTiles = [];
+  for (let index = 0; index < counts.length; index++) {
+    if (counts[index] >= 4) continue;
+    counts[index]++;
+    if (calculateShanten(counts, options).value === -1) winningTiles.push(index);
+    counts[index]--;
+  }
+  return winningTiles;
+}
+
 function validateCounts(counts, openMelds) {
   if (!Array.isArray(counts) || counts.length !== 34) throw new Error('counts must be an array of length 34.');
   if (!Number.isInteger(openMelds) || openMelds < 0 || openMelds > 4) throw new Error('openMelds must be 0..4.');
