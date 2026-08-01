@@ -1,7 +1,8 @@
 import { generateQuestion } from './generator/generator.js';
 import { analyzeHand } from './teacher/analyze.js';
+import { findWinningTiles } from './shanten.js';
 import { saveAnswer, getStorageSummary, exportData, importData, clearAll } from './db.js';
-import { countsToTileCodes, renderTiles, renderBlockDiagram } from './ui/tile-view.js';
+import { countsToTileCodes, tileIndicesToCodes, renderTiles, renderBlockDiagram } from './ui/tile-view.js';
 
 const $ = (selector) => document.querySelector(selector);
 const typeIds = ['normal', 'chiitoitsu', 'kokushi'];
@@ -52,6 +53,16 @@ function showTeacher() {
   const x = analyzeHand(current.counts, current.result);
   const hint = $('#hint');
   hint.replaceChildren();
+  if (current.result.value === 0) {
+    const waitsTitle = document.createElement('h2');
+    waitsTitle.className = 'waits-title';
+    waitsTitle.textContent = '待ち牌';
+    const waits = document.createElement('div');
+    waits.className = 'waiting-tiles';
+    const winningTiles = findWinningTiles(current.counts, getSettings());
+    renderTiles(waits, tileIndicesToCodes(winningTiles), 'mini');
+    hint.append(waitsTitle, waits);
+  }
   const title = document.createElement('h2');
   title.textContent = 'ブロックの分け方';
   hint.appendChild(title);
